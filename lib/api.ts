@@ -1,4 +1,4 @@
-import { AnalyzeResponse } from "./types";
+import { AnalyzeResponse, JobMatchResponse } from "./types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -34,6 +34,39 @@ export async function analyzeResume(file: File): Promise<AnalyzeResponse> {
   }
 
   return data as AnalyzeResponse;
+}
+
+export async function matchJob(
+  file: File,
+  jobUrl: string | null,
+  jobText: string | null
+): Promise<JobMatchResponse> {
+  const formData = new FormData();
+  formData.append("file", file);
+  if (jobUrl) formData.append("job_url", jobUrl);
+  if (jobText) formData.append("job_text", jobText);
+
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/api/match-job`, {
+      method: "POST",
+      body: formData,
+    });
+  } catch {
+    throw new ApiRequestError(
+      "Couldn't reach the analysis server. It may be waking up from sleep — wait 30 seconds and try again."
+    );
+  }
+
+  const data = await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new ApiRequestError(
+      data?.detail || `Something went wrong (status ${res.status}).`
+    );
+  }
+
+  return data as JobMatchResponse;
 }
 
 // Category name -> human question mapping, kept alongside the API layer

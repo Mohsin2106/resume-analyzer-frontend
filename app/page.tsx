@@ -5,6 +5,8 @@ import { AlertCircle, ArrowRight, Loader2 } from "lucide-react";
 import UploadZone from "@/components/UploadZone";
 import ScoreRing from "@/components/ScoreRing";
 import CategoryCard from "@/components/CategoryCard";
+import RoleFitSection from "@/components/RoleFitSection";
+import JobMatchSection from "@/components/JobMatchSection";
 import { analyzeResume, ApiRequestError } from "@/lib/api";
 import { AnalyzeResponse } from "@/lib/types";
 
@@ -110,6 +112,20 @@ export default function Home() {
                 across {result.ats_score.breakdown.length} categories.
               </p>
             </div>
+
+            <section>
+              <h2 className="font-display font-semibold text-sm tracking-wide uppercase text-[var(--muted)] mb-4">
+                Best fit roles for this resume
+              </h2>
+              <RoleFitSection roles={result.role_fit} />
+            </section>
+
+            <section>
+              <h2 className="font-display font-semibold text-sm tracking-wide uppercase text-[var(--muted)] mb-4">
+                Check match against a specific job
+              </h2>
+              {file && <JobMatchSection resumeFile={file} />}
+            </section>
 
             <section>
               <h2 className="font-display font-semibold text-sm tracking-wide uppercase text-[var(--muted)] mb-4">
